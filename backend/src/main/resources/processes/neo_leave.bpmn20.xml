@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://neo-vhr.local/workflow">
+  <process id="neo_leave" name="Neo VHR 请假审批" isExecutable="true">
+    <startEvent id="start" name="提交请假"/>
+    <sequenceFlow id="flow_start_approve" sourceRef="start" targetRef="managerApprove"/>
+    <userTask id="managerApprove" name="主管审批" flowable:candidateGroups="hr"/>
+    <sequenceFlow id="flow_approve_end" sourceRef="managerApprove" targetRef="end"/>
+    <endEvent id="end" name="审批完成">
+      <extensionElements>
+        <flowable:executionListener event="end" delegateExpression="${leaveCompletedListener}"/>
+      </extensionElements>
+    </endEvent>
+  </process>
+</definitions>

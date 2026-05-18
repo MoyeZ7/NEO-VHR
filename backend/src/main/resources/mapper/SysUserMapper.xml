@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neovhr.mapper.SysUserMapper">
+  <select id="selectRoleKeysByUserId" resultType="java.lang.String">
+    SELECT r.role_key
+    FROM sys_role r
+    JOIN sys_user_role ur ON ur.role_id = r.role_id
+    WHERE ur.user_id = #{userId}
+      AND r.status = 1
+      AND r.deleted = 0
+  </select>
+
+  <select id="selectPermsByUserId" resultType="java.lang.String">
+    SELECT DISTINCT m.perms
+    FROM sys_menu m
+    JOIN sys_role_menu rm ON rm.menu_id = m.menu_id
+    JOIN sys_user_role ur ON ur.role_id = rm.role_id
+    WHERE ur.user_id = #{userId}
+      AND m.perms IS NOT NULL
+      AND m.perms != ''
+      AND m.deleted = 0
+  </select>
+
+  <select id="selectMaxDataScopeByUserId" resultType="java.lang.Integer">
+    SELECT MIN(r.data_scope)
+    FROM sys_role r
+    JOIN sys_user_role ur ON ur.role_id = r.role_id
+    WHERE ur.user_id = #{userId}
+      AND r.deleted = 0
+  </select>
+
+  <select id="selectDataScopeDeptIdsByUserId" resultType="java.lang.Long">
+    SELECT DISTINCT rd.dept_id
+    FROM sys_role_dept rd
+    JOIN sys_user_role ur ON ur.role_id = rd.role_id
+    JOIN sys_role r ON r.role_id = rd.role_id
+    WHERE ur.user_id = #{userId}
+      AND r.data_scope = 5
+      AND r.deleted = 0
+  </select>
+</mapper>

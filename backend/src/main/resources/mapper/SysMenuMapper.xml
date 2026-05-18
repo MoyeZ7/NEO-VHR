@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neovhr.mapper.SysMenuMapper">
+  <select id="selectMenusByUserId" resultType="com.neovhr.domain.SysMenu">
+    SELECT DISTINCT m.*
+    FROM sys_menu m
+    JOIN sys_role_menu rm ON rm.menu_id = m.menu_id
+    JOIN sys_user_role ur ON ur.role_id = rm.role_id
+    WHERE ur.user_id = #{userId}
+      AND m.deleted = 0
+    ORDER BY m.sort ASC
+  </select>
+</mapper>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.neovhr.mapper.EmployeeMapper">
+  <select id="selectEmployeePage" resultType="com.neovhr.dto.EmployeeDtos$EmployeeView">
+    SELECT
+      e.employee_id,
+      e.employee_no,
+      e.name,
+      e.gender,
+      e.phone,
+      e.email,
+      e.hire_date,
+      e.employment_status,
+      e.base_salary,
+      e.dept_id,
+      d.dept_name,
+      e.position_id,
+      p.position_name
+    FROM hr_employee e
+    LEFT JOIN sys_dept d ON d.dept_id = e.dept_id AND d.deleted = 0
+    LEFT JOIN sys_position p ON p.position_id = e.position_id AND p.deleted = 0
+    WHERE e.deleted = 0
+    <if test="query.keyword != null and query.keyword != ''">
+      AND (e.employee_no LIKE CONCAT('%', #{query.keyword}, '%')
+        OR e.name LIKE CONCAT('%', #{query.keyword}, '%')
+        OR e.phone LIKE CONCAT('%', #{query.keyword}, '%'))
+    </if>
+    <if test="query.deptId != null">
+      AND (e.dept_id = #{query.deptId} OR d.ancestors LIKE CONCAT('%,', #{query.deptId}, ',%'))
+    </if>
+    <if test="query.positionId != null">
+      AND e.position_id = #{query.positionId}
+    </if>
+    <if test="query.employmentStatus != null and query.employmentStatus != ''">
+      AND e.employment_status = #{query.employmentStatus}
+    </if>
+    <if test="dataScopeSql != null and dataScopeSql != ''">
+      ${dataScopeSql}
+    </if>
+    ORDER BY e.employee_id DESC
+  </select>
+</mapper>
